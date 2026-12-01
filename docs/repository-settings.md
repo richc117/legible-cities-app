@@ -100,10 +100,11 @@ no npm code. A job cannot be handed a secret of an environment it is not
 in, so neither job can reach the other's half.
 
 The order below is the order to do it in: the two environments, the
-certificate's two secrets in one, the notary's three in the other, the
-Team ID, and the variable **last**. A job that names an environment GitHub
-does not have makes it, with no rule and no reviewer, which is what
-turning the variable on early would do.
+certificate's two secrets in one, the notary's three in the other, and the
+variable **last**. The Team ID, which changes nothing by itself, may be
+written at any time before the variable, and was written first. A job that
+names an environment GitHub does not have makes it, with no rule and no
+reviewer, which is what turning the variable on early would do.
 
 ### The `release-signing` environment
 
@@ -165,9 +166,10 @@ Holds the notary's key and nothing else. Only the `notarize` job joins it.
       than the one that decided whether the job signs. The switch is the
       repository's variable alone. To be checked when the environments are
       created, and again when this page is re-read.
-- [ ] The Team ID written into `electron-builder.release.yml` in place of
-      `TEAMID_TBD`, by a pull request. It is public, and it is not a
-      setting, but nothing signs without it.
+- [x] The Team ID written into `electron-builder.release.yml` in place of
+      `TEAMID_TBD`, by a pull request (`8CK7MMV5W9`, written 30 Nov 2026,
+      issue 686). It is public, and it is not a setting, but nothing signs
+      without it.
 - [ ] **The repository variable `MAC_SIGNING`** (Settings, Secrets and
       variables, Actions, Variables), set to `on`, **last**: only once
       every box above is ticked. While it is unset, or anything but `on`,

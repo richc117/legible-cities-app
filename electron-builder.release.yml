@@ -22,9 +22,10 @@ mac:
   # signature), and quoted, so one that is all digits stays a string. It is
   # matched as a substring of a certificate's name in the keychain;
   # scripts/verify-mac-signing.mjs then holds the signature to a "Developer
-  # ID Application" certificate of this team. TEAMID_TBD is a placeholder:
-  # build.yml's signing jobs and that script refuse to run while it stands.
-  identity: 'TEAMID_TBD'
+  # ID Application" certificate of this team. Until the team's own was
+  # written here the value was the placeholder TEAMID_TBD, which build.yml's
+  # signing jobs and that script still refuse.
+  identity: '8CK7MMV5W9'
   # electron-builder's own notarisation is off: it has no timeout, cannot
   # notarise or staple a disk image, and would need the notary's key in the
   # step that runs npm's code. scripts/notarize-dmg.mjs notarises the disk
