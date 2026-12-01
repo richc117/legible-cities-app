@@ -228,7 +228,10 @@ nothing for a pinned version because the advisories end before it, the
 page says so in those words, and lists the ids that version is not shown
 to fix (`SECURITY.md`, "Silence about a newer release is not a fix"). An
 id held there as anything but out of the app's reach, or a list the page
-cannot read, is a failure; a tag with no such file is said to have none.
+cannot read, is a failure; an id whose version the list says nothing about
+is named under "Not recorded"; a tag with no such file is said to have
+none. The sentence is dated by the day the list says OSV was asked: the
+page copies the list and asks OSV nothing itself.
 
 A failure is an issue of its own, as the checklist says. One that needs a
 change is fixed on `main`, and the fix goes out as the next candidate.

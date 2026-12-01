@@ -417,7 +417,7 @@
   },
   {
     "file": "vendor/vuln-not-shown-fixed.json",
-    "find": "      \"advisories_end\": \"9.0.2\",\n",
+    "find": "      \"advisories_end\": \"9.0.2 or earlier\",\n",
     "replace": "      \"advisories_end\": \" \",\n",
     "test": "tests/unit/vuln-watch.test.ts",
     "title": "says, for every component and version it lists an id for, where the advisories end and how that was shown",

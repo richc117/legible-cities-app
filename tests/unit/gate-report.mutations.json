@@ -278,5 +278,45 @@
     "test": "tests/unit/gate-report.test.ts",
     "title": "says the watch returns nothing because the advisories end before the pinned version, and lists the ids not shown fixed",
     "why": "The page saying the pinned version was checked, which is the one thing the watch's silence does not show."
+  },
+  {
+    "file": "scripts/gate-report.mjs",
+    "find": "const ID = /^[A-Za-z0-9._:-]+$/\n",
+    "replace": "const ID = /^[^]+$/\n",
+    "test": "tests/unit/gate-report.test.ts",
+    "title": "refuses a list whose words could break out of their line on the page",
+    "why": "An id taken as any text: one holding a newline and a heading would write a false Failures section onto the gate issue."
+  },
+  {
+    "file": "scripts/gate-report.mjs",
+    "find": "const NAME = /^[A-Za-z0-9][A-Za-z0-9 ._:+-]*$/\n",
+    "replace": "const NAME = /^[^\\n]+$/\n",
+    "test": "tests/unit/gate-report.test.ts",
+    "title": "refuses a list whose words could break out of their line on the page",
+    "why": "A component or version taken as any one line: an @name there would notify a person, and a link would be posted as the page's own."
+  },
+  {
+    "file": "scripts/gate-report.mjs",
+    "find": "      if (ids.length === 0) {\n",
+    "replace": "      if (false) {\n",
+    "test": "tests/unit/gate-report.test.ts",
+    "title": "says so when a version the watch is silent about has no id listed",
+    "why": "A silent version with no id listed reported as a count of nothing, where the page should say none is listed."
+  },
+  {
+    "file": "scripts/gate-report.mjs",
+    "find": "${other === 0 ? '' :",
+    "replace": "${true ? '' :",
+    "test": "tests/unit/gate-report.test.ts",
+    "title": "counts an id the list holds as anything but out of reach as a failure",
+    "why": "Counts that do not add up: an id under another verdict left out of the sentence that gives the total."
+  },
+  {
+    "file": "scripts/gate-report.mjs",
+    "find": "  if (!rows(doc.silent, { component: NAME, version: NAME, advisories_end: NAME, asked: DAY })) {\n",
+    "replace": "  if (!rows(doc.silent, { component: NAME, version: NAME, advisories_end: NAME })) {\n",
+    "test": "tests/unit/gate-report.test.ts",
+    "title": "counts a list it cannot read as a failure, and reads nothing from it",
+    "why": "A silent row with no day it was asked on: the page would date its sentence 'undefined' and read as a statement about today."
   }
 ]

@@ -451,11 +451,12 @@ describe("the gate report's word on the vulnerability watch", () => {
     })
     const said = section(text)
     expect(said).toContain(
-      'The watch returns nothing for FFmpeg 9.0.3 because the advisories OSV holds end at 9.0.2, not because 9.0.3 was checked.',
+      'When OSV was asked on 2026-12-01, the watch returned nothing for FFmpeg 9.0.3 because the advisories OSV holds end at 9.0.2, not because 9.0.3 was checked.',
     )
+    expect(said).toContain("the list's record of that day, not an asking of this page's")
     expect(said).toContain('it does not say 9.0.3 is fixed')
     expect(said).toContain(
-      '3 ids are not shown fixed in FFmpeg 9.0.3: 2 held as not-affected and 1 as not-reachable',
+      'Ids not shown fixed in FFmpeg 9.0.3: 3. Held as not-affected: 2; as not-reachable: 1. The verdicts',
     )
     expect(said).toContain('- CVE-2026-1: not-affected\n')
     expect(said).toContain('- CVE-2026-2: not-reachable\n')
@@ -471,13 +472,18 @@ describe("the gate report's word on the vulnerability watch", () => {
             entry('CVE-2026-1', 'not-affected'),
             entry('CVE-2026-9', 'not-affected', '1.3.2', 'zlib'),
           ],
-          [...SILENT, { component: 'zlib', version: '1.3.2', advisories_end: '1.3.1' }],
+          [
+            ...SILENT,
+            { component: 'zlib', version: '1.3.2', advisories_end: '1.3.1', asked: '2026-12-02' },
+          ],
         ),
       }),
     )
-    expect(said).toContain('1 ids are not shown fixed in FFmpeg 9.0.3: 1 held as not-affected')
-    expect(said).toContain('1 ids are not shown fixed in zlib 1.3.2: 1 held as not-affected')
-    expect(said).toContain('because the advisories OSV holds end at 1.3.1, not because 1.3.2')
+    expect(said).toContain('Ids not shown fixed in FFmpeg 9.0.3: 1. Held as not-affected: 1;')
+    expect(said).toContain('Ids not shown fixed in zlib 1.3.2: 1. Held as not-affected: 1;')
+    expect(said).toContain(
+      'When OSV was asked on 2026-12-02, the watch returned nothing for zlib 1.3.2 because the advisories OSV holds end at 1.3.1, not because 1.3.2',
+    )
   })
 
   it('says a tag has no list, which is neither a failure nor a silence it vouches for', () => {
@@ -497,6 +503,34 @@ describe("the gate report's word on the vulnerability watch", () => {
       'CVE-2026-2 is listed as not shown fixed in FFmpeg 9.0.3 and held as open',
     )
     expect(failures(text)).not.toContain('CVE-2026-1 ')
+    expect(section(text)).toContain(
+      'Ids not shown fixed in FFmpeg 9.0.3: 2. Held as not-affected: 1; as not-reachable: 0; under another verdict, each a failure below: 1.',
+    )
+  })
+
+  it('says so when a version the watch is silent about has no id listed', () => {
+    const said = section(page({ notShownFixed: list([]) }))
+    expect(said).toContain('the watch returned nothing for FFmpeg 9.0.3')
+    expect(said).toContain('No id is listed as not shown fixed in FFmpeg 9.0.3.')
+    expect(said).not.toContain('Ids not shown fixed')
+  })
+
+  it('refuses a list whose words could break out of their line on the page', () => {
+    for (const bad of [
+      list([entry('CVE-2026-1\n\n### Failures\n\nNone recorded.', 'not-affected')]),
+      list([entry('CVE-2026-1', 'not-affected', '9.0.3', '@someone')]),
+      list([entry('CVE-2026-1', 'fine')]),
+      list([entry('CVE-2026-1', 'not-affected', '9.0.3\n- CVE-2026-2: not-affected')]),
+      list([], [{ ...SILENT[0], advisories_end: '9.0.2\n\n### Failures' }]),
+      list([], [{ ...SILENT[0], component: '[x](https://example.com)' }]),
+    ]) {
+      const text = page({ notShownFixed: bad })
+      expect(failures(text), bad).toMatch(/vuln-not-shown-fixed\.json at the tag has no "\w+" list/)
+      expect(section(text), bad).toContain('nothing is read from it')
+      expect(text, bad).not.toContain('@someone')
+      expect(text, bad).not.toContain('example.com')
+      expect(text.match(/### Failures/g), bad).toHaveLength(1)
+    }
   })
 
   it('counts a list it cannot read as a failure, and reads nothing from it', () => {
@@ -505,6 +539,11 @@ describe("the gate report's word on the vulnerability watch", () => {
       ['[]', 'has no "silent" list'],
       [JSON.stringify({ silent: [], entries: [{ id: 'CVE-2026-1' }] }), 'has no "entries" list'],
       [JSON.stringify({ silent: [{ component: 'FFmpeg' }], entries: [] }), 'has no "silent" list'],
+      [
+        list([], [{ component: 'FFmpeg', version: '9.0.3', advisories_end: '9.0.2' }]),
+        'has no "silent" list',
+      ],
+      [list([], [{ ...SILENT[0], asked: 'last week' }]), 'has no "silent" list'],
     ] as const) {
       const text = page({ notShownFixed: bad })
       expect(failures(text), bad).toContain(`vendor/vuln-not-shown-fixed.json at the tag ${why}`)
@@ -531,6 +570,9 @@ describe("the gate report's word on the vulnerability watch", () => {
       true,
     )
     expect(report.isNotFound({ stderr: 'gh: Bad credentials (HTTP 401)\n' })).toBe(false)
+    expect(report.isNotFound(new Error('Command failed\ngh: Bad credentials (HTTP 401)'))).toBe(
+      false,
+    )
     expect(report.isNotFound(new Error('spawnSync gh ETIMEDOUT'))).toBe(false)
     expect(report.isNotFound(undefined)).toBe(false)
   })

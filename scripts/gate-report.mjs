@@ -215,6 +215,14 @@ export const UNREACHED = ['not-affected', 'not-reachable']
 /** Where the tag keeps what its pinned versions are not shown to fix. */
 export const NOT_SHOWN_FIXED = 'vendor/vuln-not-shown-fixed.json'
 
+// The forms the list's strings must have to be printed: an id as the
+// watch takes one, a verdict from the triage's four, a day, and for the
+// rest plain words on one line.
+const ID = /^[A-Za-z0-9._:-]+$/
+const VERDICT = /^(?:not-affected|not-reachable|fixed-in-pin|open)$/
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const NAME = /^[A-Za-z0-9][A-Za-z0-9 ._:+-]*$/
+
 /**
  * The tag's list of ids its pinned versions are not shown to fix, as the
  * page needs it: `silent`, where the watch returns nothing because the
@@ -230,26 +238,30 @@ export function parseNotShownFixed(text) {
   } catch {
     return { error: 'is not JSON' }
   }
-  const rows = (list, fields) =>
+  if (doc === null || typeof doc !== 'object') return { error: 'is not an object' }
+  // Every string that reaches the page is held to a form that cannot break
+  // out of its line: the page is posted on an issue, where a newline starts
+  // a section and an @ notifies a person.
+  const rows = (list, forms) =>
     Array.isArray(list) &&
     list.every(
       (row) =>
         row !== null &&
         typeof row === 'object' &&
-        fields.every((f) => typeof row[f] === 'string' && row[f].trim() !== ''),
+        Object.entries(forms).every(([f, form]) => typeof row[f] === 'string' && form.test(row[f])),
     )
-  if (doc === null || typeof doc !== 'object') return { error: 'is not an object' }
-  if (!rows(doc.silent, ['component', 'version', 'advisories_end'])) {
-    return { error: 'has no "silent" list of component, version and advisories_end' }
+  if (!rows(doc.silent, { component: NAME, version: NAME, advisories_end: NAME, asked: DAY })) {
+    return { error: 'has no "silent" list of component, version, advisories_end and the day asked' }
   }
-  if (!rows(doc.entries, ['id', 'component', 'version', 'verdict'])) {
+  if (!rows(doc.entries, { id: ID, component: NAME, version: NAME, verdict: VERDICT })) {
     return { error: 'has no "entries" list of id, component, version and verdict' }
   }
   return {
-    silent: doc.silent.map(({ component, version, advisories_end: end }) => ({
+    silent: doc.silent.map(({ component, version, advisories_end: end, asked }) => ({
       component,
       version,
       end,
+      asked,
     })),
     entries: doc.entries.map(({ id, component, version, verdict }) => ({
       id,
@@ -531,15 +543,16 @@ export function renderReport(model) {
     for (const row of silent) {
       const ids = entries.filter((e) => of(e) === of(row))
       line(
-        `The watch returns nothing for ${of(row)} because the advisories OSV holds end at ${row.end}, not because ${row.version} was checked. A clean run says no advisory names ${row.version}; it does not say ${row.version} is fixed.`,
+        `When OSV was asked on ${row.asked}, the watch returned nothing for ${of(row)} because the advisories OSV holds end at ${row.end}, not because ${row.version} was checked. A clean run says no advisory names ${row.version}; it does not say ${row.version} is fixed. This is the list's record of that day, not an asking of this page's.`,
       )
       line()
       if (ids.length === 0) {
         line(`No id is listed as not shown fixed in ${of(row)}.`)
       } else {
         const count = (verdict) => ids.filter((e) => e.verdict === verdict).length
+        const other = ids.filter((e) => !UNREACHED.includes(e.verdict)).length
         line(
-          `${ids.length} ids are not shown fixed in ${of(row)}: ${count('not-affected')} held as not-affected and ${count('not-reachable')} as not-reachable, which is the list's word and not this page's. Why, for each, is in \`${NOT_SHOWN_FIXED}\` at the tag.`,
+          `Ids not shown fixed in ${of(row)}: ${ids.length}. Held as not-affected: ${count('not-affected')}; as not-reachable: ${count('not-reachable')}${other === 0 ? '' : `; under another verdict, each a failure below: ${other}`}. The verdicts are the list's word and not this page's; why, for each, is in \`${NOT_SHOWN_FIXED}\` at the tag.`,
         )
         line()
         for (const e of ids) line(`- ${e.id}: ${e.verdict}`)

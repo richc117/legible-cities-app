@@ -2,8 +2,8 @@
   "$comment": [
     "Ids that OSV returned for an earlier pin, that it no longer returns for",
     "the version pinned now, and whose fix that version is not shown to carry.",
-    "OSV matches a commit against the range an advisory states, so a release",
-    "newer than the advisories is silent whether or not it is fixed",
+    "Asked about a release newer than the range an advisory states, OSV",
+    "returns nothing, whether or not the release carries the fix",
     "(SECURITY.md, \"Silence about a newer release is not a fix\"; issue 774).",
     "vendor/vuln-triage.json cannot hold these: the watch refuses an entry OSV",
     "does not return. scripts/vuln-watch.mjs does not read this file; the gate",
@@ -22,8 +22,8 @@
     {
       "component": "FFmpeg",
       "version": "9.0.3",
-      "advisories_end": "9.0.2",
-      "asked": "2026-12-01",
+      "advisories_end": "9.0.2 or earlier",
+      "asked": "2026-11-30",
       "shown_by": "OSV returned 76 ids for n9.0.1, 68 for n9.0.2, and none for a15a8e15bf (the first commit after n9.0.2 on the 9.0 branch, which has none of the fixes 9.0.3 adds), for n9.0.3, or for a commit that does not exist; every one of the 76 advisories states a range ending at 9.0.2 or before. In FFmpeg's history 65 of the 76 carry their fix in 9.0.3, each by its \"cherry picked from commit\" line."
     }
   ],
