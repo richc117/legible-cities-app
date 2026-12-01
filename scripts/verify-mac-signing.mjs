@@ -62,7 +62,7 @@ import { fileURLToPath } from 'node:url'
 
 export const EXIT = { passed: 0, failed: 1, usage: 2 }
 
-/** What electron-builder.release.yml names until the Team ID is known. */
+/** What electron-builder.release.yml named until the Team ID was written there; still refused. */
 export const PLACEHOLDER = 'TEAMID_TBD'
 const TEAM_ID = /^[A-Z0-9]{10}$/
 
