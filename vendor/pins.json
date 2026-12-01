@@ -200,20 +200,20 @@
     }
   },
   "ffmpeg": {
-    "version": "9.0.1",
-    "note": "Built in this repository by scripts/vendor-ffmpeg.sh, in the ffmpeg jobs of .github/workflows/vendor.yml, natively on each target (ADR-040, amending ADR-012): ffmpeg and ffprobe only (the engine finds ffprobe beside SCHEMATIC_FFMPEG by name). FFmpeg from its release tarball, x264 from a commit, both checked by sha256 before use; x264 is the only external library, and zlib, which the PNG codecs need, is the operating system's on macOS and Linux and built statically from its release tarball on Windows, which has none. `source.sha256` was computed on download on 2026-09-13 (FFmpeg publishes a GPG signature, not a checksum); the --sources job verifies that signature, and zlib's, with gpg against keys fetched at run time and trusted only for the `signing_key.fingerprint` recorded here (FFmpeg's release signing key, and Mark Adler's, zlib's maintainer), each checked on 2026-09-13 to be the key named inside the published signature. `x264.sha256` is of the uncompressed tar `git archive --format=tar --prefix=x264-<commit>/` writes for the commit, which is byte for byte the tar inside VideoLAN GitLab's .tar.bz2 of it; `x264.commit` is master's head since 2025-09-10, and the commit BtbN's builds pin. `zlib.sha256` matches the digest GitHub records for the release asset. Per target: `configure` is FFmpeg's configure line exactly as `ffmpeg -version` prints it; `x264_configure` and `zlib_configure` are the arguments given to each configure besides `--prefix`, which names the build's own dependency folder; `reports` is the token after 'ffmpeg version '. The script refuses to build when the lines it composes differ from these, and the proof refuses a binary whose -version differs.",
+    "version": "9.0.3",
+    "note": "Built in this repository by scripts/vendor-ffmpeg.sh, in the ffmpeg jobs of .github/workflows/vendor.yml, natively on each target (ADR-040, amending ADR-012): ffmpeg and ffprobe only (the engine finds ffprobe beside SCHEMATIC_FFMPEG by name). FFmpeg from its release tarball, x264 from a commit, both checked by sha256 before use; x264 is the only external library, and zlib, which the PNG codecs need, is the operating system's on macOS and Linux and built statically from its release tarball on Windows, which has none. `source.sha256` was computed on download on 2026-11-30 (FFmpeg publishes a GPG signature, not a checksum); the --sources job verifies that signature, and zlib's, with gpg against keys fetched at run time and trusted only for the `signing_key.fingerprint` recorded here (FFmpeg's release signing key, and Mark Adler's, zlib's maintainer), each checked on 2026-09-13 to be the key named inside the published signature. `x264.sha256` is of the uncompressed tar `git archive --format=tar --prefix=x264-<commit>/` writes for the commit, which is byte for byte the tar inside VideoLAN GitLab's .tar.bz2 of it; `x264.commit` is master's head since 2025-09-10, and the commit BtbN's builds pin. `zlib.sha256` matches the digest GitHub records for the release asset. Per target: `configure` is FFmpeg's configure line exactly as `ffmpeg -version` prints it; `x264_configure` and `zlib_configure` are the arguments given to each configure besides `--prefix`, which names the build's own dependency folder; `reports` is the token after 'ffmpeg version '. The script refuses to build when the lines it composes differ from these, and the proof refuses a binary whose -version differs.",
     "licence": "GPL-3.0-or-later: every target is configured --enable-gpl --enable-version3 and links x264 (GPL-2.0-or-later); none is --enable-nonfree",
     "source": {
-      "url": "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz",
-      "sha256": "cf38e0e28c7e5605942c4a77755349b0145804a397af37eb1fb4c77cb237f635",
-      "signature": "https://ffmpeg.org/releases/ffmpeg-9.0.1.tar.xz.asc",
+      "url": "https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz",
+      "sha256": "ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da",
+      "signature": "https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz.asc",
       "signing_key": {
         "url": "https://ffmpeg.org/ffmpeg-devel.asc",
         "fingerprint": "FCF986EA15E6E293A5644F10B4322F04D67658D8"
       },
       "repo": "https://git.ffmpeg.org/ffmpeg.git",
-      "tag": "n9.0.1",
-      "commit": "bf1b838f2ab88b4f8fd83443325c782ea0e0f7fa",
+      "tag": "n9.0.3",
+      "commit": "76c070aa057b590b75343e848f8b98b03c496572",
       "licence": "LGPL-2.1-or-later, GPL-2.0-or-later with --enable-gpl, and the version 3 of each with --enable-version3"
     },
     "x264": {
@@ -239,14 +239,14 @@
         "zlib": "system",
         "x264_configure": "--enable-static --disable-cli --disable-opencl --disable-avs --disable-swscale --disable-lavf --disable-ffms --disable-gpac --disable-lsmash --bit-depth=8 --chroma-format=420 --extra-cflags=-mmacosx-version-min=13.0 --extra-ldflags=-mmacosx-version-min=13.0",
         "configure": "--disable-everything --disable-autodetect --disable-doc --disable-debug --disable-network --disable-ffplay --enable-gpl --enable-version3 --enable-zlib --enable-libx264 --pkg-config-flags=--static --extra-cflags='-mmacosx-version-min=13.0' --extra-ldflags='-mmacosx-version-min=13.0 -Wl,-dead_strip_dylibs' --enable-encoder='libx264,aac,gif,png,mjpeg,rawvideo' --enable-decoder='png,h264,mjpeg,gif,wrapped_avframe,pcm_u8,pcm_s16le,pcm_s32le,pcm_f32le,pcm_f64le' --enable-parser=gif --enable-muxer='mp4,gif,image2,rawvideo' --enable-demuxer='image2,mov,gif' --enable-filter='scale,format,fade,palettegen,paletteuse,anullsrc,testsrc,null,anull,aformat,aresample,trim,atrim,crop' --enable-indev=lavfi --enable-protocol='file,pipe'",
-        "reports": "9.0.1"
+        "reports": "9.0.3"
       },
       "darwin-x64": {
         "runner": "macos-15-intel",
         "zlib": "system",
         "x264_configure": "--enable-static --disable-cli --disable-opencl --disable-avs --disable-swscale --disable-lavf --disable-ffms --disable-gpac --disable-lsmash --bit-depth=8 --chroma-format=420 --extra-cflags=-mmacosx-version-min=13.0 --extra-ldflags=-mmacosx-version-min=13.0",
         "configure": "--disable-everything --disable-autodetect --disable-doc --disable-debug --disable-network --disable-ffplay --enable-gpl --enable-version3 --enable-zlib --enable-libx264 --pkg-config-flags=--static --extra-cflags='-mmacosx-version-min=13.0' --extra-ldflags='-mmacosx-version-min=13.0 -Wl,-dead_strip_dylibs' --enable-encoder='libx264,aac,gif,png,mjpeg,rawvideo' --enable-decoder='png,h264,mjpeg,gif,wrapped_avframe,pcm_u8,pcm_s16le,pcm_s32le,pcm_f32le,pcm_f64le' --enable-parser=gif --enable-muxer='mp4,gif,image2,rawvideo' --enable-demuxer='image2,mov,gif' --enable-filter='scale,format,fade,palettegen,paletteuse,anullsrc,testsrc,null,anull,aformat,aresample,trim,atrim,crop' --enable-indev=lavfi --enable-protocol='file,pipe'",
-        "reports": "9.0.1"
+        "reports": "9.0.3"
       },
       "win-x64": {
         "runner": "windows-latest, in MSYS2 UCRT64",
@@ -254,14 +254,14 @@
         "zlib_configure": "--static",
         "x264_configure": "--enable-static --disable-cli --disable-opencl --disable-avs --disable-swscale --disable-lavf --disable-ffms --disable-gpac --disable-lsmash --bit-depth=8 --chroma-format=420",
         "configure": "--disable-everything --disable-autodetect --disable-doc --disable-debug --disable-network --disable-ffplay --enable-gpl --enable-version3 --enable-zlib --enable-libx264 --pkg-config-flags=--static --extra-ldflags=-static --enable-encoder='libx264,aac,gif,png,mjpeg,rawvideo' --enable-decoder='png,h264,mjpeg,gif,wrapped_avframe,pcm_u8,pcm_s16le,pcm_s32le,pcm_f32le,pcm_f64le' --enable-parser=gif --enable-muxer='mp4,gif,image2,rawvideo' --enable-demuxer='image2,mov,gif' --enable-filter='scale,format,fade,palettegen,paletteuse,anullsrc,testsrc,null,anull,aformat,aresample,trim,atrim,crop' --enable-indev=lavfi --enable-protocol='file,pipe'",
-        "reports": "9.0.1"
+        "reports": "9.0.3"
       },
       "linux-x64": {
         "runner": "ubuntu-22.04",
         "zlib": "system",
         "x264_configure": "--enable-static --disable-cli --disable-opencl --disable-avs --disable-swscale --disable-lavf --disable-ffms --disable-gpac --disable-lsmash --bit-depth=8 --chroma-format=420",
         "configure": "--disable-everything --disable-autodetect --disable-doc --disable-debug --disable-network --disable-ffplay --enable-gpl --enable-version3 --enable-zlib --enable-libx264 --pkg-config-flags=--static --enable-encoder='libx264,aac,gif,png,mjpeg,rawvideo' --enable-decoder='png,h264,mjpeg,gif,wrapped_avframe,pcm_u8,pcm_s16le,pcm_s32le,pcm_f32le,pcm_f64le' --enable-parser=gif --enable-muxer='mp4,gif,image2,rawvideo' --enable-demuxer='image2,mov,gif' --enable-filter='scale,format,fade,palettegen,paletteuse,anullsrc,testsrc,null,anull,aformat,aresample,trim,atrim,crop' --enable-indev=lavfi --enable-protocol='file,pipe'",
-        "reports": "9.0.1"
+        "reports": "9.0.3"
       }
     }
   },
