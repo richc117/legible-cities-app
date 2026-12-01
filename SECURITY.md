@@ -152,13 +152,18 @@ pin moved from 9.0.1 to 9.0.3 (issue 773), OSV returned none of the 76 ids
 it had returned for 9.0.1, and it returned none for the first commit after
 9.0.2 either, which has none of the fixes 9.0.3 adds: every one of those
 advisories says "through 9.0.2" or earlier. Read in FFmpeg's own history,
-65 of the 76 carry their fix in 9.0.3 and 11 are not shown fixed there;
-issue 774 lists the eleven with the verdict each had, none of which the
-move changes. So when a pin moves to a release newer than the advisories,
-a run that ends "Clean" for that component says that no advisory names the
-release. What the release fixes is read from its history, in the pull
-request that moves the pin, and what it does not fix is written down where
-the next reader of the watch will find it.
+65 of the 76 carry their fix in 9.0.3 and 11 are not shown fixed there.
+So when a pin moves to a release newer than the advisories, a run that
+ends "Clean" for that component says that no advisory names the release.
+What the release fixes is read from its history, in the pull request that
+moves the pin. What it is not shown to fix is kept in
+`vendor/vuln-not-shown-fixed.json`: each id with what is known of its fix
+and why it does not reach the app, read again against the release, in the
+triage's own form, and the place where the advisories end. The watch does
+not read that file yet (issue 774); the unit tests hold it to the pins'
+versions, so the next pin move rereads it, and the gate report prints it
+(`docs/releasing.md`, "The gate"). An id there that OSV returns again
+moves to the triage; one a later release fixes is taken out.
 
 ## Hygiene this repository practises
 
