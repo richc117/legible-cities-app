@@ -26,6 +26,29 @@ After the freeze, only changes to the gate's own tests, workflows and
 documents land before the release. Anything that changes what the installers
 carry makes a new candidate.
 
+**A candidate is held for a dependency's security fix only when the fix is
+exploited in the wild or is shown to reach the app** (the maintainer's
+rule, 30 Nov 2026; held means not cut, or cut again with the fix). Any
+other fix goes into the next release. "Cannot be ruled out" is said
+plainly, and is not "shown to reach". Reading a release for this means
+reading what it carries and not only its own notes: Electron's notes give
+a Chromium update as one line, and Chrome's own post for the builds in
+between lists what it fixes.
+
+The rule covers only what the vulnerability watch does not cover
+(`SECURITY.md` lists them, Chromium among them), as the maintainer
+confirmed on 1 Dec 2026. For a component the watch does cover the gate
+stays as strict as it is: the fix budget in `SECURITY.md` says how soon a
+fix is due, and the gate's page fails on an id listed as not shown fixed
+that is not held as out of the app's reach ("The gate").
+
+The case it was decided on: Electron 45.5.0 came after rc.5, with Chromium
+156.0.8078.109 and 79 of Chromium's security fixes, none reported
+exploited in the wild and none shown to reach the app. The next candidate
+does not wait for it, and 1.0.1 is planned for within a week of 1.0, with
+the Electron that is current then (issue 780). Its lane is built ahead of
+time and is not pushed until that candidate's tag build has finished.
+
 ## Cutting a candidate
 
 A candidate is a tag `vX.Y.Z-rc.N` on a commit of `main`, where `X.Y.Z` is
