@@ -144,6 +144,25 @@ its own, and stapling it would change the bundle after the image was built
 from it. electron-builder's notarisation is off because it does none of
 this for an image and has no time limit.
 
+(Amended 2026-12-01, issue 686: the first signed rehearsal, build run
+46603241120, showed what leaving the app unstapled means to Apple's own
+pre-distribution check. In that run `syspolicy_check distribution` failed
+for the app inside the mounted image, with "A Notarization ticket is not
+stapled to this application", while Gatekeeper accepted that same app as
+Notarized Developer ID from the team. Tried by hand afterwards on the run's
+arm64 image, stapled with Apple's ticket: the check passes for the image
+itself, and fails the same way for a copy of the app. The maintainer's
+decision is to keep the app unstapled. `scripts/verify-mac-signing.mjs`
+asks the pre-distribution check of the image, which is what is distributed,
+and keeps Gatekeeper's assessment of the app as a check of its own: of the
+app inside the image in `build.yml`, and of the copy in `acceptance.yml`'s
+step 2. What a first open with no network does is tried by a person: on a
+rehearsal's notarised image downloaded through a browser, so that it
+carries the quarantine attribute and Gatekeeper asks, and with the image
+ejected before the app is opened. The result is recorded on issue 686. If
+macOS refuses, the install guide says the first open needs a connection,
+and stapling the app as well is for 1.0.1.)
+
 **Signing mode is switched by a repository variable.** A run signs when
 the variable `MAC_SIGNING` is `on` and the run is a pushed `v*` tag or a
 dispatch with `sign` ticked; within it, the Mac targets sign. With the
