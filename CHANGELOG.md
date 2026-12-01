@@ -84,9 +84,9 @@ links are inline, with no images and no reference-style links.
   diagnostics say what the layout had to compromise on; and each line's
   colour is written once.
 - The app runs on Electron 45.4.1 (Chromium 156.0.8078.100).
-- The bundled FFmpeg is 9.0.3, the release that carries upstream's fixes for
-  the ids the vulnerability watch returned for 9.0.1; none of them was
-  reachable in the app.
+- The bundled FFmpeg is 9.0.3, which carries upstream's fixes for most of
+  the advisories published against 9.0.1. None of them could be reached in
+  the app.
 
 ### Fixed
 
