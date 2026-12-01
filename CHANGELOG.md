@@ -112,6 +112,10 @@ links are inline, with no images and no reference-style links.
 - When the app has to stop the engine and the engine does not stop, a
   second one is no longer started beside it. The Library says the engine
   was still stopping, and **Try again** starts it once the first has gone.
+- Quitting during an export now always ends its capture, and no capture
+  is started once the quit is under way.
+- While the app is quitting, a menu command, a second launch or, on a Mac,
+  its Dock icon no longer opens a window.
 
 ### Security
 
@@ -141,6 +145,12 @@ links are inline, with no images and no reference-style links.
 - In the Night theme, a line's options toggle, the network-in-words toggle
   and the engine log's toggle fall short of the contrast WCAG asks for
   ([issue 710](https://github.com/richc117/legible-cities-app/issues/710)).
+- Once in 200 test runs on a busy Mac, the app was still running after it
+  was quit while an export was under way. It did not happen again in 180
+  more, and its cause is not known. If the app is still running half a
+  minute after you quit it, choose **Force Quit…** from the Apple menu,
+  then Legible Cities
+  ([issue 749](https://github.com/richc117/legible-cities-app/issues/749)).
 
 ## [0.1.0] - 2026-10-08
 
