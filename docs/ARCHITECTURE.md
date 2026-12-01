@@ -3235,4 +3235,4 @@ how a new id is triaged.
 | `topo` and `octi` offered in the geographic view; they are drawn only while a run solves | Issue 282 |
 | Counts on the sample cities' cards, or any feed fetched to draw one | ADR-047: a card asks the engine for the list and nothing else |
 | LOOM's optional solvers | ADR-019: the layout passes no optimisation flags, so the binaries are built without them |
-| A signed Windows installer; automatic update | Not in 1.0; ADR-054 says what would reopen it. The Mac's Developer ID signature and notarisation are built and switched off until the `MAC_SIGNING` variable is turned on (ADR-062, Proposed; "Packaging") |
+| A signed Windows installer; automatic update | Not in 1.0; ADR-054 says what would reopen it. The Mac's Developer ID signature and notarisation are built, and a `v*` tag or a dispatch with `sign` uses them while the `MAC_SIGNING` variable is `on` (ADR-062, Proposed; "Packaging"; `docs/repository-settings.md` records when it was turned on) |
