@@ -19,15 +19,19 @@
 // timestamp and the hardened runtime is on; and the same entitlement is
 // kept. With `--notarized`, for an app copied out
 // of a notarised disk image, it goes on to: Gatekeeper's assessments are
-// enabled, the app meets the `notarized` requirement, `spctl` accepts it as
-// "Notarized Developer ID" from the team with no override, and
-// `syspolicy_check distribution` passes. It never asks the stapler about an
-// app: only the disk image is stapled, and the app's ticket is looked up.
+// enabled, the app meets the `notarized` requirement, and `spctl` accepts
+// it as "Notarized Developer ID" from the team with no override. It never
+// asks the stapler about an app, nor Apple's pre-distribution check
+// (`syspolicy_check distribution`): only the disk image is stapled, the
+// app's ticket is looked up, and that check counts an app with no stapled
+// ticket as a failure, which the first signed rehearsal showed (issue 686;
+// ADR-062).
 //
-// `dmg` is the notarised disk image, the file a person downloads:
-// assessments are enabled, the image's own signature is whole, by the
-// team's Developer ID and timestamped, the ticket stapled to it validates,
-// and `spctl` accepts the image as "Notarized Developer ID". Then the image
+// `dmg` is the notarised disk image, the file a person downloads and so
+// what is distributed: assessments are enabled, the image's own signature
+// is whole, by the team's Developer ID and timestamped, the ticket stapled
+// to it validates, `spctl` accepts the image as "Notarized Developer ID",
+// and `syspolicy_check distribution` passes for the image. Then the image
 // is mounted read-only and the one app inside is put through every
 // `developer-id --notarized` check where it sits.
 //
@@ -337,7 +341,13 @@ export function signatureChecks(app, { mode, team = null }) {
   ]
 }
 
-/** What only a notarised app passes. Never the stapler: an app is not stapled. */
+/**
+ * What only a notarised app passes: the `notarized` requirement, and
+ * Gatekeeper's own assessment of the app as the team's. Never the stapler,
+ * and never Apple's pre-distribution check: an app is not stapled, and that
+ * check fails an app with no stapled ticket. It is asked of the disk image
+ * (`imageChecks`), which is what is distributed.
+ */
 export function notarizedChecks(app, team) {
   return [
     {
@@ -354,20 +364,13 @@ export function notarizedChecks(app, team) {
       timeoutMs: ASSESS_TIMEOUT_MS,
       judge: afterExit((text) => judgeAssessment(text, team)),
     },
-    {
-      what: 'the app passes the pre-distribution checks',
-      command: 'syspolicy_check',
-      args: ['distribution', app],
-      timeoutMs: ASSESS_TIMEOUT_MS,
-      judge: saying(
-        'passed all pre-distribution checks',
-        'syspolicy_check does not say the app passed all pre-distribution checks',
-      ),
-    },
   ]
 }
 
-/** The disk image itself: its signature, its staple, Gatekeeper's verdict on it. */
+/**
+ * The disk image itself: its signature, its staple, Gatekeeper's verdict on
+ * it, and Apple's pre-distribution check of it.
+ */
 export function imageChecks(dmg, team) {
   return [
     {
@@ -400,6 +403,17 @@ export function imageChecks(dmg, team) {
       args: ['-a', '-t', 'open', '--context', 'context:primary-signature', '-vv', dmg],
       timeoutMs: ASSESS_TIMEOUT_MS,
       judge: afterExit((text) => judgeAssessment(text, team)),
+    },
+    {
+      // Apple's tool says "App passed ..." of a disk image too.
+      what: 'the disk image passes the pre-distribution checks',
+      command: 'syspolicy_check',
+      args: ['distribution', dmg],
+      timeoutMs: ASSESS_TIMEOUT_MS,
+      judge: saying(
+        'passed all pre-distribution checks',
+        'syspolicy_check does not say the disk image passed all pre-distribution checks',
+      ),
     },
   ]
 }

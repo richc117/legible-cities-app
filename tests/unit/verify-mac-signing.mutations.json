@@ -110,5 +110,29 @@
     "test": "tests/unit/verify-mac-signing.test.ts",
     "title": "reads only what follows the code directory's own line, the last of them",
     "why": "The first code directory line taken for codesign's: a name that carries one of its own moves the reading up to the forged lines after it."
+  },
+  {
+    "file": "scripts/verify-mac-signing.mjs",
+    "find": "    {\n      // Apple's tool says \"App passed ...\" of a disk image too.\n      what: 'the disk image passes the pre-distribution checks',\n      command: 'syspolicy_check',\n      args: ['distribution', dmg],\n      timeoutMs: ASSESS_TIMEOUT_MS,\n      judge: saying(\n        'passed all pre-distribution checks',\n        'syspolicy_check does not say the disk image passed all pre-distribution checks',\n      ),\n    },\n",
+    "replace": "",
+    "test": "tests/unit/verify-mac-signing.test.ts",
+    "title": "checks the image, mounts it read-only, checks the app inside, and detaches",
+    "why": "Apple's pre-distribution check never asked of the disk image: the one thing distributed would go out without it."
+  },
+  {
+    "file": "scripts/verify-mac-signing.mjs",
+    "find": "      args: ['-a', '-t', 'exec', '-vv', app],\n",
+    "replace": "      args: ['--status'],\n",
+    "test": "tests/unit/verify-mac-signing.test.ts",
+    "title": "with --notarized, goes on to the notarized requirement and Gatekeeper, and asks neither the stapler nor the pre-distribution check",
+    "why": "Gatekeeper never asked about the app itself: with the pre-distribution check moved to the image, nothing would hold the app to an accepted verdict that names the team (the notarized requirement holds it to a ticket, not to whose)."
+  },
+  {
+    "file": "scripts/verify-mac-signing.mjs",
+    "find": "      judge: saying(\n        'passed all pre-distribution checks',\n        'syspolicy_check does not say the disk image passed all pre-distribution checks',\n      ),\n",
+    "replace": "      judge: exitOnly,\n",
+    "test": "tests/unit/verify-mac-signing.test.ts",
+    "title": "fails an image Apple's pre-distribution check does not pass, and an app inside Gatekeeper does not accept",
+    "why": "The pre-distribution check judged by its exit alone: a tool that exits 0 without saying the image passed would be taken for a pass."
   }
 ]

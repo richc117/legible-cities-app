@@ -251,7 +251,6 @@ const signatureLines = (app: string): string[] => [
 const notarizedLines = (app: string): string[] => [
   `codesign --verify --deep --strict -R=notarized --check-notarization -vv ${app}`,
   `spctl -a -t exec -vv ${app}`,
-  `syspolicy_check distribution ${app}`,
 ]
 
 describe('the team', () => {
@@ -533,7 +532,7 @@ describe('developer-id', () => {
     expect(s.lines()).toEqual(signatureLines(APP))
   })
 
-  it('with --notarized, goes on to the notarized requirement, spctl and syspolicy_check, and no stapler', async () => {
+  it('with --notarized, goes on to the notarized requirement and Gatekeeper, and asks neither the stapler nor the pre-distribution check', async () => {
     const { verify, EXIT } = await load()
     const s = session('developer-id')
     expect(verify({ mode: 'developer-id', path: APP, team: TEAM, notarized: true }, s.io)).toBe(
@@ -541,8 +540,15 @@ describe('developer-id', () => {
     )
     expect(s.lines()).toEqual([...signatureLines(APP), 'spctl --status', ...notarizedLines(APP)])
     // Only the disk image is stapled: an app copied out of it has no ticket
-    // of its own to validate.
+    // of its own to validate, and Apple's pre-distribution check fails an
+    // app for exactly that (the first signed rehearsal, issue 686).
     expect(s.lines().filter((line) => line.includes('stapler'))).toEqual([])
+    expect(s.lines().filter((line) => line.includes('syspolicy_check'))).toEqual([])
+    // Gatekeeper's own assessment of the app stays, as a check of its own.
+    expect(s.lines()).toContain(`spctl -a -t exec -vv ${APP}`)
+    expect(s.said).toContain(
+      `verify: Gatekeeper accepts the app as Notarized Developer ID, from team ${TEAM}`,
+    )
   })
 
   it('fails an ad-hoc build on every count', async () => {
@@ -553,7 +559,7 @@ describe('developer-id', () => {
     )
     expect(s.said).toContain('  FAILED: it is signed ad hoc, not with a Developer ID')
     // The app's display and the bundled Python's, the notarized requirement
-    // and Gatekeeper; the stand-in's syspolicy_check always passes.
+    // and Gatekeeper.
     expect(s.said[s.said.length - 1]).toBe(`verify: 4 checks failed for ${APP}`)
   })
 
@@ -578,18 +584,6 @@ describe('developer-id', () => {
       verify({ mode: 'developer-id', path: APP, team: TEAM, notarized: true }, overridden.io),
     ).toBe(EXIT.failed)
     expect(overridden.said.join('\n')).toContain('the verdict is overridden on this machine')
-
-    const policy = session('developer-id', (command) =>
-      command === 'syspolicy_check'
-        ? ok('App has failed one or more pre-distribution checks.\n')
-        : undefined,
-    )
-    expect(
-      verify({ mode: 'developer-id', path: APP, team: TEAM, notarized: true }, policy.io),
-    ).toBe(EXIT.failed)
-    expect(policy.said).toContain(
-      '  FAILED: syspolicy_check does not say the app passed all pre-distribution checks',
-    )
   })
 
   it('refuses the placeholder team, and anything that is not a team, before anything runs', async () => {
@@ -621,11 +615,19 @@ describe('dmg', () => {
       `codesign -dvv ${DMG}`,
       `xcrun stapler validate ${DMG}`,
       `spctl -a -t open --context context:primary-signature -vv ${DMG}`,
+      `syspolicy_check distribution ${DMG}`,
       `hdiutil attach -readonly -nobrowse -noautoopen -mountpoint ${MOUNT} ${DMG}`,
       ...signatureLines(inside),
       ...notarizedLines(inside),
       `hdiutil detach ${MOUNT}`,
     ])
+    // Apple's pre-distribution check is asked of the image, which is what
+    // is distributed, and never of the app inside it, which is not stapled.
+    expect(s.lines().filter((line) => line.includes('syspolicy_check'))).toEqual([
+      `syspolicy_check distribution ${DMG}`,
+    ])
+    // The app inside still gets Gatekeeper's assessment as a check of its own.
+    expect(s.lines()).toContain(`spctl -a -t exec -vv ${inside}`)
     // The stapler is asked about the image and never about the app.
     expect(s.lines().filter((line) => line.includes('stapler'))).toEqual([
       `xcrun stapler validate ${DMG}`,
@@ -634,6 +636,41 @@ describe('dmg', () => {
     expect(s.said[s.said.length - 1]).toBe(
       `verify: ${DMG} passed every check as a notarised disk image of team ${TEAM}`,
     )
+  })
+
+  it("fails an image Apple's pre-distribution check does not pass, and an app inside Gatekeeper does not accept", async () => {
+    const { verify, EXIT } = await load()
+    const policy = session('developer-id', (command) =>
+      command === 'syspolicy_check'
+        ? exited(70, 'App has failed one or more pre-distribution checks.\n')
+        : undefined,
+    )
+    expect(verify({ mode: 'dmg', path: DMG, team: TEAM }, policy.io)).toBe(EXIT.failed)
+    expect(policy.said).toContain('verify: the disk image passes the pre-distribution checks')
+    expect(policy.said).toContain('  FAILED: it exited 70')
+    expect(policy.said[policy.said.length - 1]).toBe(`verify: 1 check failed for ${DMG}`)
+    // A tool that exits 0 without saying so is no pass either.
+    const silent = session('developer-id', (command) =>
+      command === 'syspolicy_check' ? ok('Nothing to say.\n') : undefined,
+    )
+    expect(verify({ mode: 'dmg', path: DMG, team: TEAM }, silent.io)).toBe(EXIT.failed)
+    expect(silent.said).toContain(
+      '  FAILED: syspolicy_check does not say the disk image passed all pre-distribution checks',
+    )
+
+    // The image passes everything and the app copied out of it is refused:
+    // the app's own assessment is what catches it.
+    const refused = session('developer-id', (command, args) =>
+      command === 'spctl' && args[0] === '-a' && args[args.length - 1] === inside
+        ? exited(3, `${inside}: rejected\n`)
+        : undefined,
+    )
+    expect(verify({ mode: 'dmg', path: DMG, team: TEAM }, refused.io)).toBe(EXIT.failed)
+    expect(refused.said).toContain(
+      `verify: Gatekeeper accepts the app as Notarized Developer ID, from team ${TEAM}`,
+    )
+    expect(refused.said).toContain('  FAILED: it exited 3')
+    expect(refused.said[refused.said.length - 1]).toBe(`verify: 1 check failed for ${DMG}`)
   })
 
   it('fails an image with no staple, no timestamp or no signature of its own', async () => {
