@@ -35,12 +35,12 @@ reading what it carries and not only its own notes: Electron's notes give
 a Chromium update as one line, and Chrome's own post for the builds in
 between lists what it fixes.
 
-The rule was decided for a component the vulnerability watch does not
-cover (`SECURITY.md` lists them, Chromium among them). It changes nothing
-for one the watch does cover: the fix budget in `SECURITY.md` still says
-how soon a fix is due, and the gate's page still fails on an id listed as
-not shown fixed that is not held as out of the app's reach ("The gate").
-Whether the rule should reach those as well has not been decided.
+The rule covers only what the vulnerability watch does not cover
+(`SECURITY.md` lists them, Chromium among them), as the maintainer
+confirmed on 1 Dec 2026. For a component the watch does cover the gate
+stays as strict as it is: the fix budget in `SECURITY.md` says how soon a
+fix is due, and the gate's page fails on an id listed as not shown fixed
+that is not held as out of the app's reach ("The gate").
 
 The case it was decided on: Electron 45.5.0 came after rc.5, with Chromium
 156.0.8078.109 and 79 of Chromium's security fixes, none reported
