@@ -414,5 +414,37 @@
     "test": "tests/unit/vuln-watch.test.ts",
     "title": "names the macOS system's bzip2, libedit and ncurses",
     "why": "ncurses dropped from the row's component: the libraries the Python runtime links from the system go unnamed again."
+  },
+  {
+    "file": "vendor/vuln-not-shown-fixed.json",
+    "find": "      \"advisories_end\": \"9.0.2 or earlier\",\n",
+    "replace": "      \"advisories_end\": \" \",\n",
+    "test": "tests/unit/vuln-watch.test.ts",
+    "title": "says, for every component and version it lists an id for, where the advisories end and how that was shown",
+    "why": "A silent version with no statement of where its advisories end: the reason the watch is silent would be unrecorded."
+  },
+  {
+    "file": "vendor/vuln-not-shown-fixed.json",
+    "find": "      \"verdict\": \"not-reachable\",\n",
+    "replace": "      \"verdict\": \"fixed-in-pin\",\n",
+    "test": "tests/unit/vuln-watch.test.ts",
+    "title": "has the form of the triage, and no verdict but the two that say an id does not reach the app",
+    "why": "An id not shown fixed held as fixed in the pin, in the one file that exists to say it is not."
+  },
+  {
+    "file": "vendor/vuln-not-shown-fixed.json",
+    "find": "      \"id\": \"CVE-2026-107675\",\n      \"component\": \"FFmpeg\",\n      \"version\": \"9.0.3\",\n",
+    "replace": "      \"id\": \"CVE-2026-107675\",\n      \"component\": \"FFmpeg\",\n      \"version\": \"9.0.1\",\n",
+    "test": "tests/unit/vuln-watch.test.ts",
+    "title": "names only components the watch asks about, at the pins' versions, so a pin move rereads it",
+    "why": "An entry left at a version the pins no longer carry: a pin move would carry the list over unread."
+  },
+  {
+    "file": "vendor/vuln-not-shown-fixed.json",
+    "find": "      \"id\": \"CVE-2026-107675\",\n      \"component\": \"FFmpeg\",\n      \"version\": \"9.0.3\",\n",
+    "replace": "      \"id\": \"CVE-2026-85091\",\n      \"component\": \"zlib\",\n      \"version\": \"1.3.2\",\n",
+    "test": "tests/unit/vuln-watch.test.ts",
+    "title": "holds no id the triage holds for the same component: one OSV returns again belongs there",
+    "why": "An id held in both files: once OSV returns it again its verdict is the triage's to hold and the watch's to judge."
   }
 ]

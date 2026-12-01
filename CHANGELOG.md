@@ -84,6 +84,7 @@ links are inline, with no images and no reference-style links.
   diagnostics say what the layout had to compromise on; and each line's
   colour is written once.
 - The app runs on Electron 45.4.1 (Chromium 156.0.8078.100).
+- The bundled FFmpeg is 9.0.3.
 
 ### Fixed
 
@@ -126,6 +127,13 @@ links are inline, with no images and no reference-style links.
 - The bundled Python is 3.12.16, which refuses certificates from the
   compromised eMudhra intermediates when a feed is downloaded, even through
   a certificate bundle that still trusts their roots (CVE-2026-115557).
+- The bundled FFmpeg is 9.0.3, which carries upstream's fixes for 65 of
+  the 76 advisories matched to 9.0.1. None of the 76 reached the app. The
+  vulnerability watch returns nothing for 9.0.3 because those advisories
+  end at 9.0.2 or earlier, not because 9.0.3 was checked: the eleven that
+  9.0.3 is not shown to fix are listed, each with why it does not reach
+  the app, in
+  [`vendor/vuln-not-shown-fixed.json`](vendor/vuln-not-shown-fixed.json).
 
 ### Known issues
 

@@ -1092,6 +1092,60 @@ describe('vendor/vuln-triage.json', () => {
   })
 })
 
+// What OSV no longer returns for the pinned version, and that version is
+// not shown to fix (SECURITY.md, "Silence about a newer release is not a
+// fix"). The watch does not read it; these tests are what keep it honest
+// until it does (issue 774).
+describe('vendor/vuln-not-shown-fixed.json', () => {
+  interface Silent {
+    component: string
+    version: string
+    advisories_end: string
+    asked: string
+    shown_by: string
+  }
+  const listed = JSON.parse(
+    readFileSync(join(repo, 'vendor', 'vuln-not-shown-fixed.json'), 'utf8'),
+  ) as Triage & { silent: Silent[] }
+  const triaged = JSON.parse(
+    readFileSync(join(repo, 'vendor', 'vuln-triage.json'), 'utf8'),
+  ) as Triage
+
+  it('has the form of the triage, and no verdict but the two that say an id does not reach the app', async () => {
+    const { validateTriage } = await load()
+    expect(validateTriage(listed)).toEqual([])
+    for (const e of listed.entries) {
+      expect(['not-affected', 'not-reachable'], e.id).toContain(e.verdict)
+    }
+  })
+
+  it("names only components the watch asks about, at the pins' versions, so a pin move rereads it", async () => {
+    const { watchList } = await load()
+    const pins = JSON.parse(readFileSync(join(repo, 'vendor', 'pins.json'), 'utf8')) as unknown
+    const requirements = readFileSync(join(repo, 'vendor', 'python-requirements.txt'), 'utf8')
+    const watched = new Set(watchList(pins, requirements).map((w) => `${w.component} ${w.version}`))
+    for (const e of listed.entries) expect(watched, e.id).toContain(`${e.component} ${e.version}`)
+    for (const s of listed.silent) expect(watched).toContain(`${s.component} ${s.version}`)
+  })
+
+  it('says, for every component and version it lists an id for, where the advisories end and how that was shown', () => {
+    const said = new Map(listed.silent.map((s) => [`${s.component} ${s.version}`, s]))
+    expect(said.size).toBe(listed.silent.length)
+    for (const e of listed.entries) {
+      const s = said.get(`${e.component} ${e.version}`)
+      expect(s, e.id).toBeDefined()
+      expect(s?.advisories_end.trim(), e.id).not.toBe('')
+      expect(s?.shown_by.trim(), e.id).not.toBe('')
+      expect(s?.asked, e.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    }
+  })
+
+  it('holds no id the triage holds for the same component: one OSV returns again belongs there', () => {
+    const held = new Set(triaged.entries.map((e) => `${e.id} ${e.component}`))
+    for (const e of listed.entries) expect(held, e.id).not.toContain(`${e.id} ${e.component}`)
+  })
+})
+
 describe('.github/workflows/vuln-watch.yml', () => {
   const workflow = readFileSync(join(repo, '.github', 'workflows', 'vuln-watch.yml'), 'utf8')
   const lines = workflow.split('\n').filter((line) => !/^\s*#/.test(line))

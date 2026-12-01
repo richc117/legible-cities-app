@@ -7,15 +7,21 @@
 //
 // The page has one section for each part the gate names: the build, the
 // automated run on each system (both always shown), the scripted VoiceOver
-// run, the assistant's visual review, the sitting, Windows as a beta; then
-// Failures and Not recorded. It judges nothing the records do not already
+// run, the assistant's visual review, the sitting, Windows as a beta, and
+// what the vulnerability watch is silent about (the tag's own
+// vendor/vuln-not-shown-fixed.json, read as it stands: where the watch
+// returns nothing for a pinned version because the advisories end before
+// it, the page says so, with the ids that version is not shown to fix);
+// then Failures and Not recorded. It judges nothing the records do not already
 // say: a result is copied as the record wrote it, a row still "not
 // automated" is listed as it stands, and a part with no record reads "not
 // recorded" and is named under Not recorded, never counted as a pass. A
 // failure is a build or acceptance job that is not a success, a step whose
 // result is not one the checklist counts as a pass or as not automated, a
 // short or missing step row, a missing system, or a verdict that is not
-// `looks right`, `looks wrong` or `cannot tell` (or is `looks wrong`). The
+// `looks right`, `looks wrong` or `cannot tell` (or is `looks wrong`), or an
+// id in that list held under any verdict but the two that say it does not
+// reach the app, or a list that cannot be read. The
 // issue numbers in a failure's notes are only mentioned: the run writes the
 // record before a person files the failure, so none is taken as its issue.
 //
@@ -203,7 +209,79 @@ export function refuseRun({ tag, build, acceptance, tagCommit, artefacts }) {
   }
 }
 
-export function assemble({ tag, build, acceptance, tagCommit, artefacts, records, links = {} }) {
+/** The verdicts under which the list may hold an id: it does not reach the app. */
+export const UNREACHED = ['not-affected', 'not-reachable']
+
+/** Where the tag keeps what its pinned versions are not shown to fix. */
+export const NOT_SHOWN_FIXED = 'vendor/vuln-not-shown-fixed.json'
+
+// The forms the list's strings must have to be printed: an id as the
+// watch takes one, a verdict from the triage's four, a day, and for the
+// rest plain words on one line.
+const ID = /^[A-Za-z0-9._:-]+$/
+const VERDICT = /^(?:not-affected|not-reachable|fixed-in-pin|open)$/
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const NAME = /^[A-Za-z0-9][A-Za-z0-9 ._:+-]*$/
+
+/**
+ * The tag's list of ids its pinned versions are not shown to fix, as the
+ * page needs it: `silent`, where the watch returns nothing because the
+ * advisories end before the pinned version, and `entries`. `null` in, the
+ * tag has no such file, `null` out. A file that is not that list is an
+ * error the page reports as a failure, never a silence.
+ */
+export function parseNotShownFixed(text) {
+  if (text === null || text === undefined) return null
+  let doc
+  try {
+    doc = JSON.parse(text)
+  } catch {
+    return { error: 'is not JSON' }
+  }
+  if (doc === null || typeof doc !== 'object') return { error: 'is not an object' }
+  // Every string that reaches the page is held to a form that cannot break
+  // out of its line: the page is posted on an issue, where a newline starts
+  // a section and an @ notifies a person.
+  const rows = (list, forms) =>
+    Array.isArray(list) &&
+    list.every(
+      (row) =>
+        row !== null &&
+        typeof row === 'object' &&
+        Object.entries(forms).every(([f, form]) => typeof row[f] === 'string' && form.test(row[f])),
+    )
+  if (!rows(doc.silent, { component: NAME, version: NAME, advisories_end: NAME, asked: DAY })) {
+    return { error: 'has no "silent" list of component, version, advisories_end and the day asked' }
+  }
+  if (!rows(doc.entries, { id: ID, component: NAME, version: NAME, verdict: VERDICT })) {
+    return { error: 'has no "entries" list of id, component, version and verdict' }
+  }
+  return {
+    silent: doc.silent.map(({ component, version, advisories_end: end, asked }) => ({
+      component,
+      version,
+      end,
+      asked,
+    })),
+    entries: doc.entries.map(({ id, component, version, verdict }) => ({
+      id,
+      component,
+      version,
+      verdict,
+    })),
+  }
+}
+
+export function assemble({
+  tag,
+  build,
+  acceptance,
+  tagCommit,
+  artefacts,
+  records,
+  links = {},
+  notShownFixed = null,
+}) {
   refuseRun({ tag, build, acceptance, tagCommit, artefacts })
   const parsed = new Map()
   for (const [target, text] of records) {
@@ -236,6 +314,7 @@ export function assemble({ tag, build, acceptance, tagCommit, artefacts, records
     records: parsed,
     artefacts,
     targets: [...new Set([...SYSTEMS, ...parsed.keys()])].sort(),
+    notShownFixed: parseNotShownFixed(notShownFixed),
   }
 }
 
@@ -262,7 +341,7 @@ const ISSUES = (text) => {
 
 /** The page. */
 export function renderReport(model) {
-  const { tag, build, acceptance, links, records, artefacts, targets } = model
+  const { tag, build, acceptance, links, records, artefacts, targets, notShownFixed } = model
   const out = []
   const failures = []
   const missing = []
@@ -446,6 +525,54 @@ export function renderReport(model) {
   )
   line()
 
+  line('### The vulnerability watch')
+  line()
+  if (notShownFixed === null || notShownFixed === undefined) {
+    line(
+      `The tag has no \`${NOT_SHOWN_FIXED}\`: nothing is recorded there as silent in the watch or as not shown fixed.`,
+    )
+  } else if (notShownFixed.error !== undefined) {
+    line(`\`${NOT_SHOWN_FIXED}\` at the tag ${notShownFixed.error}; nothing is read from it.`)
+    failures.push(`${NOT_SHOWN_FIXED} at the tag ${notShownFixed.error}`)
+  } else {
+    const { silent, entries } = notShownFixed
+    if (silent.length === 0 && entries.length === 0) {
+      line(`\`${NOT_SHOWN_FIXED}\` at the tag lists nothing.`)
+    }
+    const of = (row) => `${row.component} ${row.version}`
+    for (const row of silent) {
+      const ids = entries.filter((e) => of(e) === of(row))
+      line(
+        `When OSV was asked on ${row.asked}, the watch returned nothing for ${of(row)} because the advisories OSV holds end at ${row.end}, not because ${row.version} was checked. A clean run says no advisory names ${row.version}; it does not say ${row.version} is fixed. This is the list's record of that day, not an asking of this page's.`,
+      )
+      line()
+      if (ids.length === 0) {
+        line(`No id is listed as not shown fixed in ${of(row)}.`)
+      } else {
+        const count = (verdict) => ids.filter((e) => e.verdict === verdict).length
+        const other = ids.filter((e) => !UNREACHED.includes(e.verdict)).length
+        line(
+          `Ids not shown fixed in ${of(row)}: ${ids.length}. Held as not-affected: ${count('not-affected')}; as not-reachable: ${count('not-reachable')}${other === 0 ? '' : `; under another verdict, each a failure below: ${other}`}. The verdicts are the list's word and not this page's; why, for each, is in \`${NOT_SHOWN_FIXED}\` at the tag.`,
+        )
+        line()
+        for (const e of ids) line(`- ${e.id}: ${e.verdict}`)
+      }
+      line()
+    }
+    for (const e of entries) {
+      if (!silent.some((row) => of(row) === of(e))) {
+        line(`- ${e.id} (${of(e)}): ${e.verdict}; the list does not say where its advisories end`)
+        missing.push(`where the advisories for ${of(e)} end (${e.id})`)
+      }
+      if (!UNREACHED.includes(e.verdict)) {
+        failures.push(
+          `${e.id} is listed as not shown fixed in ${of(e)} and held as ${e.verdict}, not as one that does not reach the app; no issue named`,
+        )
+      }
+    }
+  }
+  line()
+
   line('### Failures')
   line()
   if (failures.length === 0) line('None recorded.')
@@ -478,6 +605,25 @@ const ghApi = (path, ...extra) =>
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
+
+/** Whether a failed `gh api` call failed because the path is not there. */
+export const isNotFound = (error) =>
+  /\(HTTP 404\)/.test(String(error?.stderr ?? '')) ||
+  /\(HTTP 404\)/.test(String(error?.message ?? ''))
+
+/** A file's text at a commit, or null where the commit has no such file. */
+function fileAtCommit(path, commit) {
+  try {
+    return ghApi(
+      `repos/${REPO}/contents/${path}?ref=${commit}`,
+      '-H',
+      'Accept: application/vnd.github.raw',
+    )
+  } catch (error) {
+    if (isNotFound(error)) return null
+    throw error
+  }
+}
 
 export function parseArgs(args) {
   const out = {}
@@ -528,6 +674,7 @@ function main(argv) {
   )
   // Refuse a wrong run, a rehearsal included, before downloading anything.
   refuseRun({ tag: opts.tag, build, acceptance, tagCommit, artefacts })
+  const notShownFixed = fileAtCommit(NOT_SHOWN_FIXED, tagCommit)
   const tmp = mkdtempSync(join(tmpdir(), 'gate-report-'))
   try {
     const records = new Map()
@@ -540,7 +687,16 @@ function main(argv) {
       if (file !== undefined) records.set(target, readFileSync(join(dir, file), 'utf8'))
     }
     const page = renderReport(
-      assemble({ tag: opts.tag, build, acceptance, tagCommit, artefacts, records, links }),
+      assemble({
+        tag: opts.tag,
+        build,
+        acceptance,
+        tagCommit,
+        artefacts,
+        records,
+        links,
+        notShownFixed,
+      }),
     )
     if (opts.out === undefined) process.stdout.write(`${page}\n`)
     else writeFileSync(opts.out, `${page}\n`)

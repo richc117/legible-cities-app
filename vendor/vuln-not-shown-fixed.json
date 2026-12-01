@@ -1,0 +1,142 @@
+{
+  "$comment": [
+    "Ids that OSV returned for an earlier pin, that it no longer returns for",
+    "the version pinned now, and whose fix that version is not shown to carry.",
+    "Asked about a release newer than the range an advisory states, OSV",
+    "returns nothing, whether or not the release carries the fix",
+    "(SECURITY.md, \"Silence about a newer release is not a fix\"; issue 774).",
+    "vendor/vuln-triage.json cannot hold these: the watch refuses an entry OSV",
+    "does not return. scripts/vuln-watch.mjs does not read this file; the gate",
+    "report prints it (scripts/gate-report.mjs).",
+    "",
+    "`silent` says, for each component and version this is true of, where the",
+    "advisories OSV holds end and how that was shown. `entries` has the form",
+    "of the triage's: each reason begins with what is known of the fix, then",
+    "says why the id does not reach the app, read against the sources of the",
+    "version named. The unit tests refuse an entry that names a version the",
+    "pins no longer carry, so a pin move rereads this file as it rereads the",
+    "triage: an entry whose fix the new version carries goes out, one OSV",
+    "returns again moves to the triage, and the rest are read again."
+  ],
+  "silent": [
+    {
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "advisories_end": "9.0.2 or earlier",
+      "asked": "2026-11-30",
+      "shown_by": "OSV returned 76 ids for n9.0.1, 68 for n9.0.2, and none for a15a8e15bf (the first commit after n9.0.2 on the 9.0 branch, which has none of the fixes 9.0.3 adds), for n9.0.3, or for a commit that does not exist; every one of the 76 advisories states a range ending at 9.0.2 or before. In FFmpeg's history 65 of the 76 carry their fix in 9.0.3, each by its \"cherry picked from commit\" line."
+    }
+  ],
+  "entries": [
+    {
+      "id": "CVE-2026-107675",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "medium",
+      "osv_severity": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Upstream's fix, commit 2b822b7fb6, is not in 9.0.3. The flaw is in the libssh sftp protocol, which the pinned build does not compile: it enables only the file and pipe protocols, links no libssh and is configured --disable-network (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-107678",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "medium",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-reachable",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The mov demuxer that builds the pssh list is compiled in, but on the app's path ffmpeg reads only the PNG frames the app captured, a palette the engine wrote and silent audio lavfi generates. The one engine call that opens an MP4, export.poster for a contact sheet, is not reachable from schematic.serve, the only entry the app runs.",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-107696",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "high",
+      "osv_severity": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The loop is in RTSP, which the pinned build does not compile: it is configured --disable-network with only the file and pipe protocols and has no RTSP demuxer (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125198",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "low",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Upstream's fix, commit e5d295b3cd, is not in 9.0.3. The flaw is in libavcodec/mediacodec_wrapper.c, which libavcodec/Makefile builds only for CONFIG_MEDIACODEC, Android's codecs, which needs --enable-mediacodec and an Android target; no target is Android. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125202",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "high",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The flaw is in libavcodec/vaapi_hevc.c, which libavcodec/Makefile builds only for CONFIG_HEVC_VAAPI_HWACCEL; no hwaccel is enabled and VAAPI is not linked. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125219",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "high",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The flaw is in libavcodec/vdpau_hevc.c, which libavcodec/Makefile builds only for CONFIG_HEVC_VDPAU_HWACCEL; no hwaccel is enabled and VDPAU is not linked. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125237",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "medium",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The flaw is in the Vulkan hwaccel path of libavcodec/dpx.c, and dpx.c itself is built only for CONFIG_DPX_DECODER (libavcodec/Makefile), which is not enabled; the Vulkan side (vulkan_dpx.c) needs CONFIG_DPX_VULKAN_HWACCEL, and no hwaccel is enabled. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125239",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "high",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The flaw is in libavcodec/dxva2_hevc.c, which libavcodec/Makefile builds only for CONFIG_HEVC_DXVA2_HWACCEL, CONFIG_HEVC_D3D11VA_HWACCEL and CONFIG_HEVC_D3D12VA_HWACCEL; no hwaccel is enabled. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125248",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "high",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The flaw is in libavcodec/ffv1enc_vulkan.c, which libavcodec/Makefile builds only for CONFIG_FFV1_VULKAN_ENCODER; the encoders enabled are libx264, aac, gif, png, mjpeg and rawvideo, and Vulkan is not linked. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125249",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "high",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Its record names no fix commit, and 9.0.3 is not shown to carry one. The flaw is in libavcodec/vulkan_decode.c, which libavcodec/Makefile builds only for the *_VULKAN_HWACCEL options; no hwaccel is enabled and Vulkan is not linked. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    },
+    {
+      "id": "CVE-2026-125270",
+      "component": "FFmpeg",
+      "version": "9.0.3",
+      "severity": "medium",
+      "osv_severity": "CVSS:4.0/AV:L/AC:H/AT:P/PR:N/UI:P/VC:L/VI:N/VA:H/SC:N/SI:N/SA:N",
+      "verdict": "not-affected",
+      "reason": "Upstream's fix, commit b8f159858e, is not in 9.0.3. The flaw is in libavcodec/v4l2_buffers.c, which libavcodec/Makefile builds only for CONFIG_V4L2_M2M, the Video4Linux hardware codecs; configure turns those on by autodetection or by --enable-v4l2-m2m, and the build disables the one and does not give the other. Nothing of it is compiled: the pinned build is configured --disable-everything --disable-autodetect, so only the components scripts/vendor-ffmpeg.sh enables and what those select are built, no hwaccel is among them and none can be autodetected, and the proof refuses a binary whose configuration differs (ADR-040).",
+      "triaged": "2026-11-30"
+    }
+  ]
+}

@@ -222,6 +222,17 @@ a run of the wrong workflow or another tag, and a build that is not the
 tag's push or did not draft a release. It does not read the visual review's
 verdicts from an issue: `--review` links them.
 
+The page also says what the vulnerability watch is silent about, from the
+tag's own `vendor/vuln-not-shown-fixed.json`: where the watch returns
+nothing for a pinned version because the advisories end before it, the
+page says so in those words, and lists the ids that version is not shown
+to fix (`SECURITY.md`, "Silence about a newer release is not a fix"). An
+id held there as anything but out of the app's reach, or a list the page
+cannot read, is a failure; an id whose version the list says nothing about
+is named under "Not recorded"; a tag with no such file is said to have
+none. The sentence is dated by the day the list says OSV was asked: the
+page copies the list and asks OSV nothing itself.
+
 A failure is an issue of its own, as the checklist says. One that needs a
 change is fixed on `main`, and the fix goes out as the next candidate.
 
