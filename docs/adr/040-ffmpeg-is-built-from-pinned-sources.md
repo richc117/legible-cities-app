@@ -101,8 +101,8 @@ release tarball, each checked against the sha256 in `vendor/pins.json`
 before it is opened. x264 is the only external library; zlib is the
 system's on macOS and Linux and static on Windows. (Amended 2026-11-30,
 issue 773: the pin moved to FFmpeg **9.0.3**, tag `n9.0.3`, commit
-`76c070aa05`, from `ffmpeg-9.0.3.tar.xz`; the configure lines are unchanged.)
-FFmpeg is configured
+`76c070aa05`, from `ffmpeg-9.0.3.tar.xz`; the configure lines are
+unchanged.) FFmpeg is configured
 `--enable-gpl --enable-version3 --enable-libx264 --enable-zlib
 --disable-everything --disable-autodetect --disable-network --disable-doc
 --disable-debug --disable-ffplay`, with these components:

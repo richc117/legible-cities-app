@@ -145,6 +145,21 @@ vuln-watch.yml`): an id that stays missing while its advisory still lists
 the pinned version as affected stays in the triage, and the run stays red
 until OSV returns it again or the advisory or the pin changes.
 
+**Silence about a newer release is not a fix.** OSV matches a commit
+against the range each advisory states, and an advisory written before a
+release existed ends its range at the release before it. When the FFmpeg
+pin moved from 9.0.1 to 9.0.3 (issue 773), OSV returned none of the 76 ids
+it had returned for 9.0.1, and it returned none for the first commit after
+9.0.2 either, which has none of the fixes 9.0.3 adds: every one of those
+advisories says "through 9.0.2" or earlier. Read in FFmpeg's own history,
+65 of the 76 carry their fix in 9.0.3 and 11 are not shown fixed there;
+issue 774 lists the eleven with the verdict each had, none of which the
+move changes. So when a pin moves to a release newer than the advisories,
+a run that ends "Clean" for that component says that no advisory names the
+release. What the release fixes is read from its history, in the pull
+request that moves the pin, and what it does not fix is written down where
+the next reader of the watch will find it.
+
 ## Hygiene this repository practises
 
 Two scanners run over every commit and again in CI: `gitleaks` for keys,

@@ -85,8 +85,8 @@ links are inline, with no images and no reference-style links.
   colour is written once.
 - The app runs on Electron 45.4.1 (Chromium 156.0.8078.100).
 - The bundled FFmpeg is 9.0.3, which carries upstream's fixes for most of
-  the advisories published against 9.0.1. None of them could be reached in
-  the app.
+  the advisories matched to 9.0.1. The rest are in parts of FFmpeg the app
+  does not build or use, as all of them were.
 
 ### Fixed
 
