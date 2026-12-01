@@ -90,16 +90,16 @@ access.
 
 ## Signing the Mac build: two environments and a variable
 
-The environments and their secrets were made on 30 Nov 2026; the
-variable's box is open until the maintainer records it. Each box is
-ticked, with its date, when it is done. ADR-062 says why the Mac's signing
-material is kept in environments and not in the repository's own secrets,
-and why in two. `build.yml` reaches each from one job, and only in signing
-mode: `package`, for the Mac targets, joins `release-signing` and is
-handed the certificate; `notarize` joins `release-notarize` and is handed
-the notary's key, on a runner that runs no npm code. A job cannot be
-handed a secret of an environment it is not in, so neither job can reach
-the other's half.
+The environments and their secrets were made on 30 Nov 2026, and the
+variable was turned on the same day, last. Each box is ticked, with its
+date, when it is done. ADR-062 says why the Mac's signing material is kept
+in environments and not in the repository's own secrets, and why in two.
+`build.yml` reaches each from one job, and only in signing mode:
+`package`, for the Mac targets, joins `release-signing` and is handed the
+certificate; `notarize` joins `release-notarize` and is handed the
+notary's key, on a runner that runs no npm code. A job cannot be handed a
+secret of an environment it is not in, so neither job can reach the
+other's half.
 
 The order below is the order to do it in: the two environments, the
 certificate's two secrets in one, the notary's three in the other, and the
@@ -182,14 +182,19 @@ Holds the notary's key and nothing else. Only the `notarize` job joins it.
       `TEAMID_TBD`, by a pull request (`8CK7MMV5W9`, written 30 Nov 2026,
       issue 686). It is public, and it is not a setting, but nothing signs
       without it.
-- [ ] **The repository variable `MAC_SIGNING`** (Settings, Secrets and
+- [x] **The repository variable `MAC_SIGNING`** (Settings, Secrets and
       variables, Actions, Variables), set to `on`, **last**: only once
       every box above is ticked. While it is unset, or anything but `on`,
       a `v*` tag builds ad hoc as it always did and a dispatch that ticks
       `sign` is refused. Once it is on, a signing run waits for the
       maintainer's approval twice, once for each environment
       (`docs/releasing.md`). Setting it back to anything else is how a
-      release is cut without Apple. To be recorded when set.
+      release is cut without Apple. Set to `on` by the maintainer on
+      30 Nov 2026 (07:25 UTC on 1 Dec), after the Team ID had reached
+      `main` (pull request 778), and read back the same evening: the
+      repository's one variable, with none in either environment. No build
+      had been signed with it when this was ticked. A change of it is
+      recorded here, with its date.
 
 ## Discussions
 
